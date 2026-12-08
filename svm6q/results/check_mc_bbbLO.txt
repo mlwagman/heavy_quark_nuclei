@@ -1,0 +1,2 @@
+analytic Rayleigh quotient E = -0.0428711745683837
+MC: E = -0.042871 +- 0.000000  (acc 0.74, 11599 samples)

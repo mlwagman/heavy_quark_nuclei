@@ -1,0 +1,4 @@
+sampling done in 312s, acceptance 0.68
+1x1 weight in the natural partition: mean 0.7434 +- 0.0069; hidden colour 0.2566
+inter-cluster distance |CM1-CM2|: mean 15.45, rms 16.70, percentiles 10/25/50/75/90 = [ 9.03 11.11 14.09 18.19 23.78]
+samples 12000
