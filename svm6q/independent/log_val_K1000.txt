@@ -1,0 +1,36 @@
+file b6_s1_K1000.npz: K=1000, 2E3=-2.1435587303
+rebuild time 331s;  max|H-H_svm|/max|H| = 1.51e-15, max|S-S_svm| = 1.17e-12
+(c) cutoff scan on normalised overlap eigenvalues:
+    overlap eigenvalues: min 1.331e-06  max 3.499e+02  cond 2.628e+08
+    cut 1e-15: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-13: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-12: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-11: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-10: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-09: kept 1000/1000  E6 = -2.17095693  Delta = -0.027398
+    cut 1e-08: kept  996/1000  E6 = -2.17095541  Delta = -0.027397
+    cut 1e-07: kept  950/1000  E6 = -2.17094099  Delta = -0.027382
+    cut 1e-06: kept  796/1000  E6 = -2.17086282  Delta = -0.027304
+    cut 1e-05: kept  580/1000  E6 = -2.17059943  Delta = -0.027041
+    scipy Cholesky generalized eigh (no cutoff): -2.17095693
+E6 = -2.17095693  Delta = -0.027398  Delta/|2E3| = -0.01278
+Rayleigh quotient check: -2.17095693
+(b) pointwise checks at random configurations:
+  config 0: |Psi| = 1.2905e-02; |Psi_direct - Psi_reduced|/|Psi| = 1.54e-14  (0.3s)
+     swap (1,2): |Psi_swapped + Psi|/|Psi| = 3.68e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (1,5): |Psi_swapped + Psi|/|Psi| = 7.03e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (3,6): |Psi_swapped + Psi|/|Psi| = 9.21e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (4,5): |Psi_swapped + Psi|/|Psi| = 6.39e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     colour: max_a |T^a_tot Psi|/|Psi| = 8.06e-16;  spin: |S^2 Psi|/|Psi| = 3.75e-15
+  config 1: |Psi| = 2.9041e-02; |Psi_direct - Psi_reduced|/|Psi| = 1.91e-14  (0.3s)
+     swap (1,2): |Psi_swapped + Psi|/|Psi| = 3.38e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (1,5): |Psi_swapped + Psi|/|Psi| = 6.04e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (3,6): |Psi_swapped + Psi|/|Psi| = 8.44e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (4,5): |Psi_swapped + Psi|/|Psi| = 5.94e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     colour: max_a |T^a_tot Psi|/|Psi| = 7.69e-16;  spin: |S^2 Psi|/|Psi| = 3.53e-15
+  config 2: |Psi| = 6.2234e-03; |Psi_direct - Psi_reduced|/|Psi| = 1.58e-14  (0.3s)
+     swap (1,2): |Psi_swapped + Psi|/|Psi| = 3.12e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (1,5): |Psi_swapped + Psi|/|Psi| = 7.30e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (3,6): |Psi_swapped + Psi|/|Psi| = 8.04e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     swap (4,5): |Psi_swapped + Psi|/|Psi| = 5.98e-16   |Psi_swapped - Psi|/|Psi| = 2.00
+     colour: max_a |T^a_tot Psi|/|Psi| = 6.79e-16;  spin: |S^2 Psi|/|Psi| = 3.35e-15
