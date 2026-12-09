@@ -17,6 +17,7 @@ import sys
 import numpy as np
 
 fs, ft, fb, out = sys.argv[1:5]
+fixed = len(sys.argv) > 5 and sys.argv[5] == "fixed"      # distinguishable flavours: baryons (012)(345) by label
 S, T = np.load(fs), np.load(ft)
 alpha = float(T["alpha"])
 L, Eu = 2 / 3 * alpha, (2 / 3 * alpha) ** 2
@@ -40,12 +41,22 @@ for q, pr in enumerate(parts):
         for i, j in itertools.combinations(cl, 2):
             cost[..., q] += np.sum((R[..., i, :] - R[..., j, :]) ** 2, -1)
 qn = np.argmin(cost, -1)
+if fixed:
+    qn = np.zeros_like(qn)                               # parts[0] = (0,1,2)(3,4,5)
 h_nat = 1 - np.take_along_axis(w11, qn[..., None], -1)[..., 0]
 h_min = 1 - w11.max(-1)
 intra_mask = np.array([[(i in pr[:3]) == (j in pr[:3]) for i, j in pairs] for pr in parts])   # (10, 15)
 im = intra_mask[qn]                                                                            # (W, n, 15)
 cc = np.einsum("wncd,pcd->wnp", rho, Cp)                                                       # <T_i.T_j>
-e = 1.5 * cc / rij                       # alpha T.T / r in atomic units (alpha = 3/2 there); LO only
+order = str(T["order"])
+if order == "LO":
+    e = 1.5 * cc / rij                   # alpha T.T / r in atomic units (alpha = 3/2 there)
+else:                                    # alpha_V(r) T.T / r with r in 1/m, converted to atomic units of this alpha
+    nf, mufac = int(T["nf"]), float(T["mufac"])
+    b0, a1 = 11 - 2 * nf / 3, 31 / 3 - 10 * nf / 9
+    r_m = rij / L
+    aV = alpha * (1 + alpha / (4 * np.pi) * (2 * b0 * np.log(r_m * np.exp(np.euler_gamma) * 4 * alpha * mufac) + a1))
+    e = aV * cc / r_m / Eu
 V_in, V_out = np.sum(e * im, -1), np.sum(e * ~im, -1)
 cA = np.einsum("wnk,wnkc->wnc", np.eye(6)[parts[qn][..., :3]].sum(-2) / 3, R)
 cB = np.einsum("wnk,wnkc->wnc", np.eye(6)[parts[qn][..., 3:]].sum(-2) / 3, R)

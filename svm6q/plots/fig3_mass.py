@@ -18,7 +18,7 @@ scan = {"btune": [], "pdg": [], "ctune": []}
 for f in glob.glob(os.path.join(res, "6b_m*.log")):
     h = open(f).readline()
     thr = float(re.search(r"2E = (\S+)", h).group(1))
-    E = float(re.search(r"E0=(\S+)", [l for l in open(f) if l.startswith("K=")][-1]).group(1))
+    E = min(float(x) for x in re.findall(r"E0=(\S+)", open(f).read()))           # final refined basis
     m, kind = re.search(r"6b_m([\d.]+)_(\w+)\.log", f).groups()
     scan[kind].append((float(m), (E - thr) / abs(thr), 1000 * float(m) * (E - thr)))
 a, b = (json.load(open(os.path.join(res, f"{s}_LO_an.json"))) for s in ("6b", "bbb"))
@@ -42,12 +42,8 @@ ax.plot(pdg[:, 0], -100 * pdg[:, 1], "s", mfc="white", mec=COL["green"], mew=0.8
 ax.plot(bt[:, 0], -100 * bt[:, 1], "o-", color=COL["blue"], ms=3.6, lw=0.8, label=r"NLO, $\alpha_s$ from the $b$ tune", zorder=4)
 for m, r, d in bt:
     ax.annotate(rf"${-d:.0f}$", (m, -100 * r), textcoords="offset points", xytext=(0, -10.5), ha="center", fontsize=6.8, color=COL["blue"])
-lo, hi = bm[:, 2].min(), bm[:, 2].max()
-ax.errorbar([bm[1, 0] * 1.18], [bm[1, 2]], yerr=[[bm[1, 2] - lo], [hi - bm[1, 2]]], fmt="D", color=COL["red"], ms=3.2,
-            capsize=1.8, elinewidth=0.8, label=r"NLO at $m_b$ with $m_Q\alpha_s^4$ terms", zorder=5)
 ax.set_xscale("log")
 ax.set(xlim=(1.2, 1800), ylim=(0.3, 1.42), xlabel=r"$m_Q$ (GeV)", ylabel=r"$(2E_\Omega - E_{6Q})/|2E_\Omega|$ (\%)")
-ax.text(0.03, 0.73, r"numbers: $2E_\Omega - E_{6Q}$ (MeV)", transform=ax.transAxes, ha="left", fontsize=6.8, color=COL["blue"])
 ax.legend(loc="lower right", fontsize=7, borderaxespad=0.3)
 fig.savefig(out)
 fig.savefig(out.replace(".pdf", ".png"), dpi=200)

@@ -27,19 +27,21 @@ GLUON = "#F2B134"
 HC = LinearSegmentedColormap.from_list("hc", ["#AEB6C0", "#C79BDA", "#A8328F"])
 HALF, NZ, NR = 5.0, 140, 70
 ZOOM = 1.3
+CLIM = tuple(float(x) for x in os.environ.get("CLIM", "0.05,0.38").split(","))
 
 
 def bodyframe():
     parts = [(tri, tuple(i for i in range(6) if i not in tri)) for tri in itertools.combinations(range(6), 3) if 0 in tri]
     zs, rs, hs, tags = [], [], [], []
-    for x, q, w in zip(d6["R"] * L, d6["part"], d6["w11"]):
+    colv = d6["col"] if "col" in d6.files else 1 - d6["w11"]
+    for x, q, w in zip(d6["R"] * L, d6["part"], colv):
         A, B = list(parts[q][0]), list(parts[q][1])
         c1, c2 = x[A].mean(0), x[B].mean(0)
         ex = (c2 - c1) / np.linalg.norm(c2 - c1)
         for idx, tag in ((A, 0), (B, 1)):
             y = x[idx] - 0.5 * (c1 + c2)
             zz = y @ ex
-            zs += list(zz); rs += list(np.linalg.norm(y - np.outer(zz, ex), axis=1)); hs += [1 - w] * 3; tags += [tag] * 3
+            zs += list(zz); rs += list(np.linalg.norm(y - np.outer(zz, ex), axis=1)); hs += [w] * 3; tags += [tag] * 3
     return np.array(zs), np.array(rs), np.array(hs), np.array(tags)
 
 
@@ -139,7 +141,7 @@ for k in (0, 1):
     for lev, op in ((0.08, 0.17), (0.30, 0.30)):
         surf = g.contour([lev], scalars="d").smooth(n_iter=100)
         surf = surf.sample(g)
-        pl.add_mesh(surf, scalars="hc", cmap=HC, clim=(0.05, 0.38), opacity=op, smooth_shading=True,
+        pl.add_mesh(surf, scalars="hc", cmap=HC, clim=CLIM, opacity=op, smooth_shading=True,
                     ambient=0.5, specular=0.12, show_scalar_bar=False)
 cA, cB = np.array([-R_med / 2, 0, 0]), np.array([R_med / 2, 0, 0])
 qa, qb = triangle(cA, 18, 0, s_tri), triangle(cB, -22, 35, s_tri)

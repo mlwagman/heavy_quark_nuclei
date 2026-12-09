@@ -23,7 +23,7 @@ for k, im in ims.items():
     c = im.crop((max(x0 - 20, 0), y0, min(x1 + 20, im.size[0]), y1))
     c.save(os.path.join(d, f"crop_{k}.png"))
     print(k, c.size)
-# colour bar grey -> magenta (same map as render3d.HC), 0.05 -> 0.38 hidden-colour weight
+# colour bar grey -> magenta (same map as render3d.HC), spans CLIM of render3d (set to 0 .. 0.003 for w_pol)
 from matplotlib.colors import LinearSegmentedColormap
 HC = LinearSegmentedColormap.from_list("hc", ["#AEB6C0", "#C79BDA", "#A8328F"])
 g = (HC(np.linspace(0, 1, 512))[None, :, :3] * 255).astype(np.uint8)

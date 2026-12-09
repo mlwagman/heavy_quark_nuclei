@@ -9,6 +9,7 @@ lap g / g = x^T (A Lam A) x - 3 tr(Lam A).  Run on the machine that built the ba
 usage: python svm_trial.py basis.npz sys order mufac alpha K out.npz [full]
 "full" also saves the whole colour x spin vector v_kP (for gpu_sample.py) and the 1x1 colour vector of every
 baryon partition in the singlet basis."""
+import os
 import sys
 
 import numpy as np
@@ -35,7 +36,11 @@ S2 = 0.75 * N * np.eye(2 ** N) + 0.5 * SS.real
 Sval = {"6b": 0.0, "tetra": 0.0, "bbb": 1.5}[name]
 w, Uu = np.linalg.eigh(S2)
 Bs = Uu[:, np.abs(w - Sval * (Sval + 1)) < 1e-8]
-perms = list(G.group_perms(N, G.SYSTEMS[sy.gsys][2]))
+groups = G.SYSTEMS[sy.gsys][2]
+if os.environ.get("SVM_GROUPS") and name == "6b":         # antisymmetrise only within these sets, as in the SVM run
+    groups = [[int(i) for i in g_.split(",")] for g_ in os.environ["SVM_GROUPS"].split(";")]
+perms = list(G.group_perms(N, groups))
+assert len(perms) == sy.nP
 Pc = [sy.Bc.T @ G.perm_matrix(p, N, 3) @ sy.Bc for p, s in perms]
 Ps = [Bs.T @ G.perm_matrix(p, N, 2) @ Bs for p, s in perms]
 sg = [s for p, s in perms]
