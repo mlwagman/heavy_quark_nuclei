@@ -127,3 +127,32 @@ Analyse a saved basis on the machine that built it.
 
 `gfmc_pnrqcd.py` is the GFMC with explicit colour and spin vectors that defines the Hamiltonian and colour
 conventions used here (`ana.py` reads its output).
+
+## GFMC
+
+Two GFMC codes, both using the algorithm of `heavy_quark_nuclei_gfmc_FV.py`: symmetric split exp(−dτV/2),
+forward/backward heat-bath kinetic step, mixed estimator, resampling on |W| that keeps the sign.
+Colour is kept in the 5 singlets, where V(R) is a 5×5 matrix and exp(−dτV/2) is exact.
+
+- `fastgfmc.py`: the paper's trial states, f(R)|1⊗1⟩ with Bohr radii a0 and a0·afac (`--antisym 1` antisymmetrises it over
+  space × colour × spin for J = 0). About 1000 times faster than the paper code: 64k walkers × 600 steps in about 1.5 min on a laptop.
+  It reproduces the exact bbb energy and agrees with the paper code at τ ≤ 2 within errors.
+- `svmgfmc.py`: trial = the SVM ground state exported by `svm_trial.py` (hidden colour included), JAX on CPU or GPU.
+  At τ = 0 it reproduces the SVM energy of the exported basis (VMC check).
+
+`svm_trial.py` refuses to export unless the interpreter rebuilds the stored matrix elements.
+The colour-singlet basis comes from `eigh` on a degenerate space and depends on the LAPACK build and the BLAS thread count.
+The laptop bases reproduce with Homebrew Python 3.12/3.13 and the Symmetry bases single-threaded.
+
+Trials without hidden colour have a sign problem: the average sign falls to about 0.5 by τ ≈ 15 atomic units, and the mixed
+estimate has heavy tails where ⟨χ_T|S⟩ passes through zero. With the paper's trials the GFMC cannot resolve a 0.027 binding,
+and the paper's τ ≤ 10 runs were dominated by the trial state. Constrained-path runs (`--cp 1`) remove the sign problem but are
+not variational.
+
+## Plots
+
+- `plots/schematic.tex`: TikZ schematic of the mechanism (pdflatex).
+- `plots/wavefunction.py`: separation distribution, hidden-colour weight and potential-energy decomposition at fixed R, quark
+  density along the baryon-baryon axis. Run with the interpreter that built the basis.
+- `plots/mass_plot.py`: Δ/|2E_QQQ| against m_Q (NLO scan) with the b-mass NLO results and the LO line.
+- `plots/gfmc_plot.py`: E_6b(τ) − 2E_bbb and the average sign from either GFMC code.

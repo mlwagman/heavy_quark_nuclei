@@ -1,0 +1,53 @@
+"""Export an SVM ground state (first K basis states, re-diagonalised) as a GFMC trial for svmgfmc.py.
+
+Psi(R) in (colour singlets) x (spin S space), as sample.py:  Psi(x) = sum_{k,P} exp(-x^T A_kP x / 2) v_kP,
+A_kP = T_P^T A_k T_P (permuted Gaussian in Jacobi coordinates x = J R), v_kP = c_k sgn(P) (P_c x P_s) u_k.
+H is spin independent at LO/NLO, so the GFMC walker spin is frozen at sigma_0 (the SVM's own spin vector)
+and the trial is the colour vector chi_T(R) = Psi(R) sigma_0, w_kP = v_kP sigma_0.
+Kinetic: -1/2 sum_i lap_i = -1/2 sum_ab Lam_ab grad_a.grad_b with Lam = J J^T, so for each Gaussian
+lap g / g = x^T (A Lam A) x - 3 tr(Lam A).  Run on the machine that built the basis (colour basis from eigh).
+usage: python svm_trial.py basis.npz sys order mufac alpha K out.npz"""
+import sys
+
+import numpy as np
+
+import svm as S
+import gfmc_pnrqcd as G
+
+f, name, order, mufac, alpha, K, out = sys.argv[1:8]
+mufac, alpha, K = float(mufac), float(alpha), int(K)
+sy = S.System(name, order=order, mufac=mufac, alpha=alpha)
+d = np.load(f)
+# the colour (and tetra spin) bases come from eigh on degenerate spaces and depend on the LAPACK build:
+# refuse to export unless this interpreter reproduces the stored matrix elements
+chk = [0, 1, d["As"].shape[0] - 1]
+Sc, _ = S.full_matrices(sy, d["As"][chk], d["Us"][chk])
+assert np.allclose(Sc, d["S"][np.ix_(chk, chk)], rtol=1e-8, atol=1e-10), \
+    "this Python builds a different colour basis than the one the basis file was made with"
+As, Us = d["As"][:K], d["Us"][:K]
+E, V = S.canon(d["S"][:K, :K], d["H"][:K, :K])   # leading block = first K states (refine appends)
+c = V[:, 0]
+N = sy.N
+SS = sum(G.two_site_matrix(G.PAULI, G.PAULI, i, j, N, 2) for i in range(N) for j in range(i + 1, N))
+S2 = 0.75 * N * np.eye(2 ** N) + 0.5 * SS.real
+Sval = {"6b": 0.0, "tetra": 0.0, "bbb": 1.5}[name]
+w, Uu = np.linalg.eigh(S2)
+Bs = Uu[:, np.abs(w - Sval * (Sval + 1)) < 1e-8]
+perms = list(G.group_perms(N, G.SYSTEMS[sy.gsys][2]))
+Pc = [sy.Bc.T @ G.perm_matrix(p, N, 3) @ sy.Bc for p, s in perms]
+Ps = [Bs.T @ G.perm_matrix(p, N, 2) @ Bs for p, s in perms]
+sg = [s for p, s in perms]
+chi_in_Bs = Bs.T @ sy.chis.T                          # (dimS, ds)
+nrm = np.array([(np.pi ** sy.n / np.linalg.det(A)) ** -0.75 for A in As])
+dimS = Bs.shape[1]
+vecs = np.array([[s * np.kron(pc, ps) @ (u.reshape(sy.dc, sy.ds) @ chi_in_Bs.T).reshape(-1)
+                  for s, pc, ps in zip(sg, Pc, Ps)] for u in Us]) * (c * nrm)[:, None, None]
+sigma0 = chi_in_Bs[:, 0] / np.linalg.norm(chi_in_Bs[:, 0])
+wc = vecs.reshape(K, len(perms), sy.dc, dimS) @ sigma0                    # (K, P, dc)
+Aps = np.einsum("Pji,kjl,Plm->kPim", sy.T, As, sy.T)                    # T^T A T
+BMB = np.einsum("kPij,jl,kPlm->kPim", Aps, sy.Lam, Aps)
+trBM = np.einsum("kPij,ji->kP", Aps, sy.Lam)
+np.savez(out, A=Aps.reshape(-1, sy.n, sy.n), BMB=BMB.reshape(-1, sy.n, sy.n), trBM=trBM.reshape(-1),
+         w=wc.reshape(-1, sy.dc), J=sy.J, Cp=sy.Cp, pairs=np.array(sy.pairs), E_svm=E[0], K=K, alpha=alpha,
+         order=order, mufac=mufac, nf=4, name=name)
+print(f"{name} {order} alpha={alpha} K={K}: E_svm = {E[0]:.10f}  terms {K * len(perms)}  dc {sy.dc}  saved {out}")
