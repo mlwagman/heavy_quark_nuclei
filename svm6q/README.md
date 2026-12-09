@@ -149,6 +149,21 @@ estimate has heavy tails where ⟨χ_T|S⟩ passes through zero. With the paper'
 and the paper's τ ≤ 10 runs were dominated by the trial state. Constrained-path runs (`--cp 1`) remove the sign problem but are
 not variational.
 
+### GFMC results from the SVM state
+
+E_6b(τ) − 2E_bbb in atomic units at each order, threshold from GFMC at the same time step, groups of all seeds pooled
+(`results/gfmc`, `plots/fig_gfmc.py`). The SVM values are the dashed lines in `plots/fig_gfmc.pdf`.
+
+| | SVM | τ = 0 (VMC) | 1 ≤ τ < 3 | 9 ≤ τ < 12 |
+|---|---|---|---|---|
+| LO, K = 1500, δτ = 0.05, 4 seeds × 8 groups | −0.0275 | −0.0289(8) | −0.0327(10), sign 0.97 | −0.0338(21), sign 0.50 |
+| NLO at m_b, μ0, δτ = 0.05, 2 seeds | −0.0582 | −0.0585(7) | −0.0600(5), sign 0.85 | sign 0.11 (6 ≤ τ < 9: −0.0597(17)) |
+
+Imaginary-time evolution keeps the state bound and lowers the energy by about 20% at LO and 3% at NLO
+(NLO static Ω_bbbΩ_bbb from −9.9 to −10.2(1) MeV at μ0). The sign decays for every trial, so these are short-τ
+refinements of the variational state. Single τ windows can carry heavy-tailed outliers (local energy where ⟨χ_T|S⟩ → 0),
+reduced but not removed by the guiding function (`--guide 0.2`).
+
 ## Plots
 
 - `plots/schematic.tex`: TikZ schematic of the mechanism (pdflatex).
@@ -156,3 +171,4 @@ not variational.
   density along the baryon-baryon axis. Run with the interpreter that built the basis.
 - `plots/mass_plot.py`: Δ/|2E_QQQ| against m_Q (NLO scan) with the b-mass NLO results and the LO line.
 - `plots/gfmc_plot.py`: E_6b(τ) − 2E_bbb and the average sign from either GFMC code.
+- `plots/fig_gfmc.py`: the paper figure (SVM trial at LO and NLO, product trial for comparison).
