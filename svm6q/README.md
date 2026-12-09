@@ -1,191 +1,76 @@
-# svm6q: (bbb)(bbb) and bb b̄b̄ in pNRQCD at LO and NLO
+# svm6q: fully heavy dibaryons and tetraquarks in pNRQCD at LO and NLO
 
-Stochastic variational method (SVM) with explicitly correlated Gaussians, over the full colour-singlet space
-times spin S = 0, fully antisymmetrised over identical quarks (720 permutations for 6b).
-H0 = Σ p²/2m + Σ_{i<j} T_i·T_j α_V(r_ij)/r_ij at LO or NLO (fixed order, μ = 4 α m × mufac, nf = 4 at the b mass).
-The m α⁴ terms (1/m, Darwin, spin-spin, p⁴, orbit-orbit, annihilation; tensor and spin-orbit vanish for L = 0)
-are added at first order. SVM energies are variational upper bounds.
+Stochastic variational method (SVM) with explicitly correlated Gaussians over the full colour-singlet space
+times spin, antisymmetrised over identical quarks (720 permutations for six quarks).
+H = Σ p²/2m + Σ_{i<j} T_i·T_j α_V(r_ij)/r_ij at LO or NLO (fixed order, μ0 = 4 α_s(μ0) m).
+Energies are variational upper bounds with no statistical error. Atomic units: (2/3)α_s = m = 1.
 
-## Main result (LO, pure Coulomb with colour matrices)
+## Results
 
-α = 0.3, m = 1, K = 1500 basis states (`results/6b_LO.log`, `results/6b_LO_an.json`):
+**LO, any quark mass** (`results/6b_LO.log`, K = 1500, α = 0.3 in units of m):
+E_6Q − 2E_Ω ≤ −0.0275 a.u. = −1.28% of |2E_Ω|, with E_Ω = −1.0717794 a.u.
+An independent code (`independent/`) gives −0.0274 a.u. at K = 1000 and the same E_Ω to nine digits.
 
-| | E (units of m) |
-|---|---|
-| 6b, J = 0 | −0.0868436 |
-| 2 × Ω_bbb | −0.0857423 |
-| Δ | −1.10 × 10⁻³ |
+**NLO, static potential** (`results/mscan_summary.json`, `results/*_NLO_mu*_an.json`, K = 1500).
+m_Q and α_s tuned to the 1S quarkonium masses at m_c and m_b (`tune_meson.py`), α_s run from the b value above.
 
-Δ = −0.0275 in the heavy-dibaryon paper's atomic units ((2/3)α = 1), which is 1.3% of |2E_bbb|.
-At LO this ratio does not depend on α or m.
-
-Why it was missed:
-- The colour potential is a matrix. ⟨8⊗8|V|1⊗1⟩ ≠ 0 when the two baryons overlap, so the product of two singlet
-  baryons is not an eigenstate (main.tex line 224 and line 701 say it is). The energy gain is second order,
-  −|W|²/(E88 − E11), the colour analogue of the hydrogen van der Waals attraction.
-- The paper's GFMC states sensitivity to binding ≳ 0.1 atomic units. Δ is 0.0275, and 1/Δ ≈ 36 atomic units is
-  longer than the τ = 10 that was run.
-
-Checks:
-- Antisymmetry under every quark swap to 1e-14 and total colour Casimir 1e-30 (`checks/antisym_test.py`).
-- Independent Metropolis evaluation of ⟨H0⟩ for a K = 250 basis (`check_mc.py`, `results/check_mc_6bLO_250.txt`):
-  −0.086598 ± 0.000080 against the analytic −0.086736 for the same state, and 11σ below 2E_bbb.
-  The bbb check agrees exactly.
-- Without inter-baryon quark exchange (antisymmetrised only within each baryon, `SVM_GROUPS="0,1,2;3,4,5"`)
-  the state is still bound, Δ ≤ −2.5 × 10⁻⁴ (`results/6b_LO_noexch.log`, still dropping at K = 1725).
-  The exact energy without inter-baryon exchange is at or below the antisymmetrised one (bigger Hilbert space,
-  same threshold), so quark exchange is not what binds. The smaller number is basis convergence: each
-  antisymmetrised basis state carries 720 permuted Gaussians.
-
-## Shape of the bound state (LO)
-
-12000 samples of |Ψ|² (`sample.py`, `structure.py`, `results/6b_LO_samples.npz`). Atomic units.
-
-- Two baryons of nearly free size: mean qq distance 1.91 inside a cluster, 1.99 in a free Ω.
-- Baryon-baryon separation R: median 2.8, 10 to 90% range 1.8 to 4.8.
-- 1⊗1 weight 0.74 and hidden colour (8⊗8) 0.26, concentrated at short R:
-
-| R | share | hidden colour |
-|---|---|---|
-| < 1.5 | 0.04 | 0.60 |
-| 1.5 – 2 | 0.13 | 0.50 |
-| 2 – 2.5 | 0.21 | 0.40 |
-| 2.5 – 3 | 0.19 | 0.27 |
-| 3 – 4 | 0.25 | 0.14 |
-| 4 – 5 | 0.10 | 0.03 |
-| > 5 | 0.08 | 0.00 |
-
-Below R ≈ 2 the baryons overlap, and part of the "hidden colour" there is the same antisymmetrised 1⊗1 state
-seen in another partition. A GFMC trial that can capture this is |1⊗1⟩ + η g(R) |8⊗8⟩ with g falling off over R ≈ 3.
-
-```
-python structure.py results/6b_LO_samples.npz 0.3 results/bbb_LO_samples.npz
-```
-
-## NLO at the b mass
-
-(m_b, α_s) tuned per μ to M(Υ(1S)) and M(η_b(1S)) with the same Hamiltonian (`tune_meson.py`, `tune_meson.json`).
-
-| μ/μ₀ | α | m_b (MeV) | Δ static (MeV) | Δ static + first order (MeV) |
+| m_Q (GeV) | n_f | α_s(μ0) | 2E_Ω − E_6Q (MeV) | / \|2E_Ω\| |
 |---|---|---|---|---|
-| 1/2 | 0.3118 | 5072.2 | −9.9 | −10.6 |
-| 1 | 0.2758 | 5039.6 | −9.9 | −10.7 |
-| 2 | 0.2511 | 5022.5 | −10.1 | −11.1 |
+| 1.92 | 3 | 0.386 | 9.4 | 0.71% |
+| 5.04 | 4 | 0.276 | 9.9 | 0.80% |
+| 15 | 5 | 0.211 | 14.4 | 0.87% |
+| 50 | 5 | 0.166 | 27.2 | 0.92% |
+| 172.5 | 5 | 0.136 | 58.0 | 0.96% |
+| 1000 | 5 | 0.107 | 195 | 1.00% |
 
-Files `results/{6b,bbb}_NLO_mu*_an.json`. The matrix elements are analytic, so there is no statistical error.
-Δ still drops slowly with K (at LO by 1.1 × 10⁻⁵ m, about 0.05 MeV, from K = 1000 to 1500), and being variational
-the true binding is at least the quoted value. With Ω_bbb at 14.4 GeV this is 0.08% of the baryon mass.
+The NLO Hamiltonian in units of m_Q depends only on α_s(μ0) and n_f. Four more couplings (the `*_pdg` entries,
+α_s = 0.097 to 0.176, n_f = 5) lie on the same curve, which reaches the LO value at α_s → 0 (Fig. 2b).
+At m_b: scale variation μ0/2 to 2μ0 gives 9.9 to 10.0 MeV, the m α⁴ terms at first order add 0.8 MeV,
+GFMC from the variational state gives −0.0600(5) a.u. against −0.0583 (10.2(1) against 9.9 MeV).
+First-order QED: +3.6 MeV for Ω_bbb Ω_bbb, +8.8 MeV for Ω_ccc Ω_ccc (`qed.py`, analytic ⟨Σ 1/r⟩).
 
-Tetraquark bb b̄b̄ (J = 0) at NLO: the lowest static state sits at threshold, +0.02 to +0.04 MeV above 2E_η_b,
-so no bound state. Degenerate first-order perturbation theory in the 12 lowest static states
-(`degen.py`, `results/tetra_NLO_mu*_degen.json`) moves these discretised threshold states by −0.6 to +1.3 MeV.
-This is not binding.
+**Structure at LO** (655k equilibrated samples, `gpu_sample.py`, `structure2.py`, `plots/span_struct.py`):
+- median baryon separation 3.04 a.u. (free-baryon rms radius 1.30), tail e^{−2κR} with κ = 0.288 = (3 m B)^{1/2};
+- weight outside 1⊗1 in the most compact partition 22.6(1)%; two antisymmetrised free baryons give a weight of the
+  same size, so this is quark exchange;
+- 99.8% of the state lies in the span of the ten products of colour-singlet spin-3/2 baryons (one per partition);
+- potential energy below that of two free baryons only for R < 2.3; average −0.057(3) (virial value −0.055).
+At NLO and m_b the median separation is 0.43 fm (`results/structure_NLO_bins.txt`).
 
-## Other masses (NLO static, `results/6b_m*.log`)
+**Tetraquark** QQ Q̄Q̄, J = 0, equal masses: no state below the two-meson threshold
+(LO +0.0002 a.u. at K = 1200, NLO +0.02 to +0.04 MeV at m_b; `degen.py` for the first-order terms).
 
-| m (GeV) | α (b-tuned / PDG) | Δ/|2E_QQQ| | Δ (MeV) |
-|---|---|---|---|
-| 1.916 (c, tuned to charmonium) | 0.386 | 0.71% | −9.4 |
-| 15 | 0.211 / 0.176 | 0.87 / 0.90% | −14 / −9 |
-| 50 | 0.166 / 0.143 | 0.92 / 0.94% | −27 / −19 |
-| 172.5 | 0.136 / 0.120 | 0.95 / 0.97% | −58 / −43 |
-| 1000 | 0.107 / 0.097 | 1.00 / 1.01% | −194 / −154 |
+**Earlier GFMC** (heavy_quark_nuclei_gfmc_FV.py, single colour tensor trial states): the 1⊗1 product trial starts
+0.16 a.u. above threshold, the average sign of the weights falls below one half by τ ≈ 15 a.u., and a binding of
+0.0275 a.u. needs τ ≫ 36 a.u. `fastgfmc.py` reproduces that algorithm with colour in the five singlets.
 
-At NLO the ratio rises from 0.7% at the charm mass towards the LO value, 1.3%, which it reaches only as α → 0.
-The MeV numbers printed inside the logs use a fixed m = 4868.31 MeV. Multiply Δ/m by the actual mass instead.
+## Code
+
+- `svm.py`, `gens.py`, `run_small.py` (single hadron), `run_multi.py` (6Q, tetraquark), `analyze.py`, `degen.py`,
+  `summary.py`, `tune_meson.py`, `gfmc_pnrqcd.py` (colour and spin conventions).
+- `svm_trial.py` exports the SVM state (add `full` for the whole colour-spin vector), `svmgfmc.py` runs GFMC from it
+  (JAX, GPU), `gpu_sample.py` samples |Ψ|², `structure2.py` analyses the samples, `qed.py` gives the QED shift.
+- `check_mc.py`, `checks/`: Monte Carlo check of ⟨H⟩, antisymmetry and colour-singlet checks.
+- `plots/`: `fig1_density.py` (3D quark density, needs pyvista; input from `wf_density.py`), `fig2_mass.py`,
+  `fig3_structure.py`, `fig4_checks.py`, `span_struct.py`, `prlstyle.py`.
+
+The colour-singlet basis comes from `eigh` on a degenerate space and depends on the LAPACK build and thread count.
+`svm_trial.py` refuses to export unless the stored matrix elements are reproduced (laptop bases: Homebrew
+Python 3.12/3.13, Symmetry bases: single-threaded).
 
 ## How to run
 
-Python with numpy, scipy and jax (x64).
-
 ```
-# bbb threshold, then 6b (LO, about 2 h for K = 1500)
 python run_small.py --sys bbb --K 300 --order LO --alpha 0.3 --out out/bbb_LO.npz
 python run_multi.py --sys 6b --cluster out/bbb_LO.npz --K 1500 --ncand 8 --refine_every 250 --refine_frac 0.15 \
     --order LO --alpha 0.3 --out out/6b_LO.npz
 python analyze.py out/6b_LO.npz 6b --order LO --alpha 0.3 --out out/6b_LO_an.json
-python sample.py out/6b_LO.npz 6b LO 1.0 out/6b_LO_samples.npz
-python check_mc.py out/6b_LO.npz 6b 250
-PYTHONPATH=. python checks/antisym_test.py out/6b_LO.npz
-
-# NLO: take alpha and m_b for each mufac from tune_meson.json
-python tune_meson.py NLO 1.0
-python run_small.py --sys bbb --K 300 --order NLO --mufac 1.0 --alpha 0.275771 --out out/bbb_NLO_mu1.npz
-python run_multi.py --sys 6b --cluster out/bbb_NLO_mu1.npz --K 1500 --ncand 8 --refine_every 250 --refine_frac 0.15 \
-    --order NLO --mufac 1.0 --alpha 0.275771 --out out/6b_NLO_mu1.npz
-python summary.py 6b=out/6b_NLO_mu1_an.json bbb=out/bbb_NLO_mu1_an.json
-
-# tetraquark: eta threshold, then tetra, then degenerate first order
-python run_small.py --sys eta --K 80 --order NLO --mufac 1.0 --alpha 0.275771 --out out/eta_NLO_mu1.npz
-python run_multi.py --sys tetra --cluster out/eta_NLO_mu1.npz --K 1200 --ncand 12 --refine_every 200 --refine_frac 0.2 \
-    --order NLO --mufac 1.0 --alpha 0.275771 --out out/tetra_NLO_mu1.npz
-python degen.py out/tetra_NLO_mu1.npz tetra --order NLO --mufac 1.0 --alpha 0.275771 --n 12 --out out/tetra_NLO_mu1_degen.json
+python svm_trial.py out/6b_LO.npz 6b LO 1.0 0.3 1500 trial_full.npz full
+python gpu_sample.py trial_full.npz init_samples.npz samples.npz --ntherm 3000
+python structure2.py samples.npz trial_full.npz out/bbb_LO_an.json struct.npz
+# NLO: python tune_meson.py NLO 1.0, then the same with --order NLO --mufac 1.0 --alpha <alpha> [--nf n]
+python plots/fig2_mass.py results plots/fig2.pdf
+python plots/fig3_structure.py results/struct_LO.npz 1.301 0.02753 plots/fig3.pdf
+python plots/fig4_checks.py results independent results/gfmc plots/fig4.pdf
+python plots/fig1_density.py results/wf_density_LO.npz plots/fig1.pdf
 ```
-
-The tetraquark spin basis and the colour bases come from `eigh` on degenerate spaces and can differ between machines.
-Analyse a saved basis on the machine that built it.
-
-`gfmc_pnrqcd.py` is the GFMC with explicit colour and spin vectors that defines the Hamiltonian and colour
-conventions used here (`ana.py` reads its output).
-
-## GFMC
-
-Two GFMC codes, both using the algorithm of `heavy_quark_nuclei_gfmc_FV.py`: symmetric split exp(−dτV/2),
-forward/backward heat-bath kinetic step, mixed estimator, resampling on |W| that keeps the sign.
-Colour is kept in the 5 singlets, where V(R) is a 5×5 matrix and exp(−dτV/2) is exact.
-
-- `fastgfmc.py`: the paper's trial states, f(R)|1⊗1⟩ with Bohr radii a0 and a0·afac (`--antisym 1` antisymmetrises it over
-  space × colour × spin for J = 0). About 1000 times faster than the paper code: 64k walkers × 600 steps in about 1.5 min on a laptop.
-  It reproduces the exact bbb energy and agrees with the paper code at τ ≤ 2 within errors.
-- `svmgfmc.py`: trial = the SVM ground state exported by `svm_trial.py` (hidden colour included), JAX on CPU or GPU.
-  At τ = 0 it reproduces the SVM energy of the exported basis (VMC check).
-
-`svm_trial.py` refuses to export unless the interpreter rebuilds the stored matrix elements.
-The colour-singlet basis comes from `eigh` on a degenerate space and depends on the LAPACK build and the BLAS thread count.
-The laptop bases reproduce with Homebrew Python 3.12/3.13 and the Symmetry bases single-threaded.
-
-Trials without hidden colour have a sign problem: the average sign falls to about 0.5 by τ ≈ 15 atomic units, and the mixed
-estimate has heavy tails where ⟨χ_T|S⟩ passes through zero. With the paper's trials the GFMC cannot resolve a 0.027 binding,
-and the paper's τ ≤ 10 runs were dominated by the trial state. Constrained-path runs (`--cp 1`) remove the sign problem but are
-not variational.
-
-### GFMC results from the SVM state
-
-E_6b(τ) − 2E_bbb in atomic units at each order, threshold from GFMC at the same time step, groups of all seeds pooled
-(`results/gfmc`, `plots/fig_gfmc.py`). The SVM values are the dashed lines in `plots/fig_gfmc.pdf`.
-
-| | SVM | τ = 0 (VMC) | 1 ≤ τ < 3 | 9 ≤ τ < 12 |
-|---|---|---|---|---|
-| LO, K = 1500, δτ = 0.05, 4 seeds × 8 groups | −0.0275 | −0.0289(8) | −0.0327(10), sign 0.97 | −0.0338(21), sign 0.50 |
-| NLO at m_b, μ0, δτ = 0.05, 2 seeds | −0.0582 | −0.0585(7) | −0.0600(5), sign 0.85 | sign 0.11 (6 ≤ τ < 9: −0.0597(17)) |
-
-Imaginary-time evolution keeps the state bound and lowers the energy by about 20% at LO and 3% at NLO
-(NLO static Ω_bbbΩ_bbb from −9.9 to −10.2(1) MeV at μ0). The sign decays for every trial, so these are short-τ
-refinements of the variational state. Single τ windows can carry heavy-tailed outliers (local energy where ⟨χ_T|S⟩ → 0),
-reduced but not removed by the guiding function (`--guide 0.2`).
-
-## Structure at high statistics, 3D renders, paper figures
-
-- `svm_trial.py ... full` also exports the whole colour x spin vector and the 1x1 colour state of each of the ten
-  baryon partitions. `gpu_sample.py` draws |Psi|^2 samples on a GPU from 16384 independent Metropolis chains, with
-  single-quark moves and rigid moves of a randomly chosen triplet (symmetric proposal), which the baryon-baryon
-  separation needs to equilibrate (with single-quark moves alone the mean separation was still drifting after 900 sweeps).
-  `structure2.py` computes, with errors over chains: the separation R of the triplet centres in the most compact
-  partition, the hidden-colour weight in that partition and minimised over all partitions, the potential energy
-  split into intra- and inter-baryon pairs, |V_AB|1x1>|^2 from the double-centred inter-baryon 1/r matrix, and the
-  intra-baryon size. It uses only arrays from the trial export, so it runs on any machine.
-- `qed.py`: first-order QED shift alpha_em e_Q^2 [<sum 1/r>_6Q - 2 <sum 1/r>_Omega] from samples.
-- `plots/render3d.py` (PyVista): 3D renders drawn to scale from the samples, with the bound-state quark densities
-  coloured by the local hidden-colour weight. `plots/fig1_compose.py` crops both renders to a common vertical
-  extent so panels (a) and (b) share one length scale, `plots/fig1.tex` adds labels and the level diagram.
-- `plots/prlstyle.py` shared style; `plots/fig2_structure.py`, `plots/fig3_mass.py`, `plots/fig4_gfmc.py` make
-  the paper figures.
-
-## Plots
-
-- `plots/schematic.tex`: TikZ schematic of the mechanism (pdflatex).
-- `plots/wavefunction.py`: separation distribution, hidden-colour weight and potential-energy decomposition at fixed R, quark
-  density along the baryon-baryon axis. Run with the interpreter that built the basis.
-- `plots/mass_plot.py`: Δ/|2E_QQQ| against m_Q (NLO scan) with the b-mass NLO results and the LO line.
-- `plots/gfmc_plot.py`: E_6b(τ) − 2E_bbb and the average sign from either GFMC code.
-- `plots/fig_gfmc.py`: the paper figure (SVM trial at LO and NLO, product trial for comparison).
