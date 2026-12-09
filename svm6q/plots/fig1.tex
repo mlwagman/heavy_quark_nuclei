@@ -1,0 +1,49 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{222222}
+\definecolor{qr}{HTML}{E0442B}
+\definecolor{qg}{HTML}{22A35A}
+\definecolor{qb}{HTML}{2D6FD2}
+\definecolor{oct}{HTML}{B0479E}
+\definecolor{gl}{HTML}{E3A21A}
+\definecolor{lev}{HTML}{0072B2}
+\tikzset{lab/.style={font=\footnotesize, text=ink, align=center, inner sep=1pt}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eight}{\mathbf{8}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% common image height keeps the physical scale of (a) and (b) identical
+\def\H{2.6}
+% ---------------- (a)
+\node[anchor=south west, inner sep=0] (A) at (0,0) {\includegraphics[height=\H cm]{render/crop_far.png}};
+\node[lab, anchor=north west] at ($(A.north west)+(0.05,0.05)$) {\textbf{(a)}};
+\node[lab] at ($(A.south)+(-2.35,-0.08)$) {$\Omega_{bbb}$ $(\one)$};
+\node[lab] at ($(A.south)+(2.35,-0.08)$) {$\Omega_{bbb}$ $(\one)$};
+\node[lab] at ($(A.center)+(0,0.05)$) {$\langle\one\otimes\one|V_{AB}|\one\otimes\one\rangle=0$};
+% ---------------- (b)
+\node[anchor=south west, inner sep=0] (B) at ($(A.south east)+(0.25,0)$) {\includegraphics[height=\H cm]{render/crop_near.png}};
+\node[lab, anchor=north west] at ($(B.north west)+(0.05,0.05)$) {\textbf{(b)}};
+\node[lab, text=gl!80!black] at ($(B.north)+(0.15,-0.05)$) {gluon exchange};
+\node[lab] at ($(B.south)+(0,-0.08)$) {$|\Psi\rangle = c_{11}|\one\otimes\one\rangle + \textstyle\sum_k c_k|\eight\otimes\eight\rangle_k$};
+% colour bar for the hidden-colour weight
+\node[anchor=north east, inner sep=0] (CB) at ($(B.north east)+(-0.1,-0.42)$) {\includegraphics[width=1.7cm,height=0.16cm]{render/cbar.png}};
+\draw[ink!60, line width=0.3pt] (CB.south west) rectangle (CB.north east);
+\node[lab, font=\scriptsize, anchor=south] at (CB.north) {hidden color};
+\node[lab, font=\scriptsize, anchor=north] at ($(CB.south west)!0.15!(CB.south east)$) {$0.1$};
+\node[lab, font=\scriptsize, anchor=north] at ($(CB.south west)!0.76!(CB.south east)$) {$0.3$};
+% ---------------- (c) level diagram
+\begin{scope}[shift={($(B.south east)+(1.45,0)$)}]
+  \node[lab, anchor=north west] at (-1.15,\H+0.05) {\textbf{(c)}};
+  \def\xl{0.55} \def\xr{1.75}
+  \draw[line width=1.1pt, oct] (\xl,2.15) -- (\xr,2.15) node[right, lab, text=oct] {$E_{88}$};
+  \draw[line width=1.1pt, ink] (\xl,1.05) -- (\xr,1.05) node[right, lab] {$2E_\Omega$};
+  \draw[line width=1.1pt, lev] (\xl,0.55) -- (\xr,0.55) node[right, lab, text=lev] {$E_{6Q}$};
+  \draw[{Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}, ink!60, line width=0.5pt] (1.15,1.12) -- (1.15,2.08);
+  \node[lab, fill=white] at (1.15,1.6) {$W$};
+  \draw[-{Stealth[length=3.5pt]}, lev, line width=0.6pt] (0.35,1.05) -- (0.35,0.58);
+  \node[lab, text=lev, anchor=east, font=\scriptsize] at (0.3,0.81) {$-\dfrac{|W|^2}{E_{88}-E_{11}}$};
+  \node[lab, font=\scriptsize] at (0.75,0.1) {$W=\langle\eight\otimes\eight|V_{AB}|\one\otimes\one\rangle$};
+\end{scope}
+\end{tikzpicture}
+\end{document}

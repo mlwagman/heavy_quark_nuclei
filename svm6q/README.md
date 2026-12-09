@@ -103,7 +103,7 @@ Python with numpy, scipy and jax (x64).
 python run_small.py --sys bbb --K 300 --order LO --alpha 0.3 --out out/bbb_LO.npz
 python run_multi.py --sys 6b --cluster out/bbb_LO.npz --K 1500 --ncand 8 --refine_every 250 --refine_frac 0.15 \
     --order LO --alpha 0.3 --out out/6b_LO.npz
-python analyze.py out/6b_LO.npz 6b LO --out out/6b_LO_an.json
+python analyze.py out/6b_LO.npz 6b --order LO --alpha 0.3 --out out/6b_LO_an.json
 python sample.py out/6b_LO.npz 6b LO 1.0 out/6b_LO_samples.npz
 python check_mc.py out/6b_LO.npz 6b 250
 PYTHONPATH=. python checks/antisym_test.py out/6b_LO.npz
@@ -163,6 +163,23 @@ Imaginary-time evolution keeps the state bound and lowers the energy by about 20
 (NLO static Ω_bbbΩ_bbb from −9.9 to −10.2(1) MeV at μ0). The sign decays for every trial, so these are short-τ
 refinements of the variational state. Single τ windows can carry heavy-tailed outliers (local energy where ⟨χ_T|S⟩ → 0),
 reduced but not removed by the guiding function (`--guide 0.2`).
+
+## Structure at high statistics, 3D renders, paper figures
+
+- `svm_trial.py ... full` also exports the whole colour x spin vector and the 1x1 colour state of each of the ten
+  baryon partitions. `gpu_sample.py` draws |Psi|^2 samples on a GPU from 16384 independent Metropolis chains, with
+  single-quark moves and rigid moves of a randomly chosen triplet (symmetric proposal), which the baryon-baryon
+  separation needs to equilibrate (with single-quark moves alone the mean separation was still drifting after 900 sweeps).
+  `structure2.py` computes, with errors over chains: the separation R of the triplet centres in the most compact
+  partition, the hidden-colour weight in that partition and minimised over all partitions, the potential energy
+  split into intra- and inter-baryon pairs, |V_AB|1x1>|^2 from the double-centred inter-baryon 1/r matrix, and the
+  intra-baryon size. It uses only arrays from the trial export, so it runs on any machine.
+- `qed.py`: first-order QED shift alpha_em e_Q^2 [<sum 1/r>_6Q - 2 <sum 1/r>_Omega] from samples.
+- `plots/render3d.py` (PyVista): 3D renders drawn to scale from the samples, with the bound-state quark densities
+  coloured by the local hidden-colour weight. `plots/fig1_compose.py` crops both renders to a common vertical
+  extent so panels (a) and (b) share one length scale, `plots/fig1.tex` adds labels and the level diagram.
+- `plots/prlstyle.py` shared style; `plots/fig2_structure.py`, `plots/fig3_mass.py`, `plots/fig4_gfmc.py` make
+  the paper figures.
 
 ## Plots
 

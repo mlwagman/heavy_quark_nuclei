@@ -6,7 +6,9 @@ H is spin independent at LO/NLO, so the GFMC walker spin is frozen at sigma_0 (t
 and the trial is the colour vector chi_T(R) = Psi(R) sigma_0, w_kP = v_kP sigma_0.
 Kinetic: -1/2 sum_i lap_i = -1/2 sum_ab Lam_ab grad_a.grad_b with Lam = J J^T, so for each Gaussian
 lap g / g = x^T (A Lam A) x - 3 tr(Lam A).  Run on the machine that built the basis (colour basis from eigh).
-usage: python svm_trial.py basis.npz sys order mufac alpha K out.npz"""
+usage: python svm_trial.py basis.npz sys order mufac alpha K out.npz [full]
+"full" also saves the whole colour x spin vector v_kP (for gpu_sample.py) and the 1x1 colour vector of every
+baryon partition in the singlet basis."""
 import sys
 
 import numpy as np
@@ -47,7 +49,23 @@ wc = vecs.reshape(K, len(perms), sy.dc, dimS) @ sigma0                    # (K, 
 Aps = np.einsum("Pji,kjl,Plm->kPim", sy.T, As, sy.T)                    # T^T A T
 BMB = np.einsum("kPij,jl,kPlm->kPim", Aps, sy.Lam, Aps)
 trBM = np.einsum("kPij,ji->kP", Aps, sy.Lam)
-np.savez(out, A=Aps.reshape(-1, sy.n, sy.n), BMB=BMB.reshape(-1, sy.n, sy.n), trBM=trBM.reshape(-1),
+extra = {}
+if len(sys.argv) > 8 and sys.argv[8] == "full":
+    extra["vfull"] = vecs.reshape(-1, sy.dc * dimS)
+    extra["dimS"] = dimS
+    if name == "6b":
+        import itertools
+        eps = G.colour_tensor("6b", "1x1").reshape(-1)
+        parts, c11 = [], []
+        for tri in itertools.combinations(range(6), 3):
+            if 0 not in tri:
+                continue
+            rest = tuple(i for i in range(6) if i not in tri)
+            v = sy.Bc.T @ (G.perm_matrix(np.array(tri + rest), 6, 3) @ eps)
+            parts.append(tri + rest)
+            c11.append(v / np.linalg.norm(v))
+        extra["parts"], extra["c11"] = np.array(parts), np.array(c11)
+np.savez(out, **extra, A=Aps.reshape(-1, sy.n, sy.n), BMB=BMB.reshape(-1, sy.n, sy.n), trBM=trBM.reshape(-1),
          w=wc.reshape(-1, sy.dc), J=sy.J, Cp=sy.Cp, pairs=np.array(sy.pairs), E_svm=E[0], K=K, alpha=alpha,
          order=order, mufac=mufac, nf=4, name=name)
 print(f"{name} {order} alpha={alpha} K={K}: E_svm = {E[0]:.10f}  terms {K * len(perms)}  dc {sy.dc}  saved {out}")
