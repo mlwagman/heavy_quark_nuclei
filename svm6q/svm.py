@@ -86,7 +86,7 @@ def spin_basis(N, kind):
 
 class System:
     def __init__(self, name, alpha=0.227325, order="NLO", nf=4, mu=-1.0, mufac=1.0, masses=None, groups=None, gspins=None,
-                 spin0=False, chis=None):
+                 spin0=False, chis=None, qed=0.0):
         """masses, groups, gspins: unequal-mass (mixed-flavour) systems; quarks of one flavour are consecutive,
         groups lists the identical-quark sets and gspins the spin (n, S) of each flavour block (LO only)."""
         self.name = name
@@ -152,6 +152,7 @@ class System:
         a = argparse.Namespace(alpha=alpha, nf=nf, mu=mu, mufac=mufac)
         co = G.coupling(a)
         self.alpha, self.order, self.co = alpha, order, co
+        self.qed = qed      # QED static potential qed/r_ij on every pair (alpha_em Q_q^2 for one flavour), colour-blind
         x = alpha / (4 * math.pi)
         b0, b1, a1, a2 = co["b0"], co["b1"], co["a1"], co["a2"]
         q = [1.0, 0.0, 0.0]
@@ -184,6 +185,7 @@ class System:
         Vv = jnp.array(self.V)
         Q0, Qp = jnp.array(self.Q0), jnp.array(self.Qp)
         al, q, l0 = self.alpha, self.qL, self.l0
+        qed = float(self.qed)
 
         def inv_logdet(C):
             """Unrolled Gauss-Jordan for SPD (..., n, n)."""
@@ -268,6 +270,8 @@ class System:
             qp = jnp.einsum("kd,Ppde,e->kPp", U, Qp, u)
             S = jnp.sum(ov * q0, 1)
             H = jnp.sum(ov * (kin * q0 + jnp.sum(v * qp, -1)), 1)
+            if qed:
+                H = H + jnp.sum(ov * q0 * qed * jnp.sum(SQ2PI / jnp.sqrt(s2), -1), 1)
             return S, H
 
         self.h0_block = jax.jit(h0_block)

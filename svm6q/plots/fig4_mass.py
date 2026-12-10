@@ -58,9 +58,27 @@ rg = np.array([[e.get("ratio_GFMC", np.nan), e.get("ratio_GFMC_err", np.nan)] fo
 okr = np.isfinite(rg[:, 0])
 ax[1].errorbar(mN[okr] * 1.08, rg[okr, 0], yerr=rg[okr, 1], fmt="s", mfc="white", mec=cN, ecolor=cN, ms=3.2, mew=0.8,
                lw=0.7, capsize=0, zorder=5)
+# NLO with the QED potential (alpha_em at mu0) for down-type and up-type charges; no bound state drawn at zero
+for key, lab, c, mk, xy in (("ratio_QED-1_run", r"$+$QED, $Q_q=-\frac13$", COL["green"], "v", (6.5, 0.57)),
+                            ("ratio_QED+2_run", r"$+$QED, $Q_q=+\frac23$", COL["purple"], "^", (2.6, 0.12))):
+    pts = [(e["m_MeV"] / 1000, e[key]) for e in T if key in e]
+    if not pts:
+        continue
+    x, y = np.array(pts).T
+    b = y > 0
+    xs, ys = [x[0]], [max(y[0], 0)]
+    for i in range(1, len(x)):                      # straight segments in log m, cut where the binding reaches zero
+        if y[i - 1] > 0 >= y[i]:
+            t = y[i - 1] / (y[i - 1] - y[i])
+            xs.append(np.exp(np.log(x[i - 1]) + t * (np.log(x[i]) - np.log(x[i - 1])))); ys.append(0.0)
+        xs.append(x[i]); ys.append(max(y[i], 0))
+    ax[1].plot(xs, ys, color=c, lw=0.9, ls=(0, (1.5, 1.2)))
+    ax[1].plot(x[b], y[b], mk, color=c, ms=3.4, mec="white", mew=0.4, zorder=4)
+    ax[1].plot(x[~b], 0 * x[~b], mk, mfc="white", mec=c, ms=3.2, mew=0.7, zorder=4, clip_on=False)
+    ax[1].text(*xy, lab, color=c, fontsize=7)
 ax[1].axhline(T[0]["ratio_LO"], color=cL, lw=0.9, ls=(0, (4, 2)))
 ax[1].text(1.75, T[0]["ratio_LO"] + 0.03, r"LO, every $m_Q$", color=cL, fontsize=7.5, va="bottom")
-ax[1].set(xscale="log", xlim=(1.5, 1600), ylim=(0.3, 1.6), xlabel=r"$m_Q$ (GeV)", ylabel=r"$B/|2E_\Omega|$ (\%)")
+ax[1].set(xscale="log", xlim=(1.5, 1600), ylim=(-0.03, 1.6), xlabel=r"$m_Q$ (GeV)", ylabel=r"$B/|2E_\Omega|$ (\%)")
 ax[1].set_xticks([2, 10, 100, 1000]); ax[1].set_xticklabels(["2", "10", "100", "1000"])
 ax[1].text(0.965, 0.07, "(b)", transform=ax[1].transAxes, ha="right", va="bottom", fontsize=8.5)
 fig.align_ylabels(ax)
