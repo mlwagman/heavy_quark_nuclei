@@ -46,6 +46,30 @@ SYS = {  # gfmc system, spin kind, clusters (blocks of Jacobi indices), cluster 
 }
 
 
+def group_spin(gspins, couple0=False):
+    """Spin vector for consecutive flavour groups [(n, S), ...]: each group in |S, M=S>, built from
+    n/2 - S singlet pairs followed by spins up.  H does not act on spin, so only the permutation symmetry
+    of each group's spin state matters (it fixes the allowed symmetry of the colour-space wavefunction)."""
+    up, dn = np.array([1, 0.0]), np.array([0, 1.0])
+    sing = (np.kron(up, dn) - np.kron(dn, up)) / math.sqrt(2)
+    v = np.ones(1)
+    for g, (n, s) in enumerate(gspins):
+        k = int(round(n / 2 - s))
+        assert 0 <= k and 2 * k <= n
+        for _ in range(k):
+            v = np.kron(v, sing)
+        for _ in range(n - 2 * k):
+            v = np.kron(v, dn if (couple0 and g == 1) else up)
+    if couple0:                     # |S_b, S_b> |S_c, -S_c> projected on total S = 0 (needs S_b = S_c)
+        N = int(round(np.log2(v.size)))
+        SS = sum(G.two_site_matrix(G.PAULI, G.PAULI, i, j, N, 2) for i in range(N) for j in range(i + 1, N))
+        w, U = np.linalg.eigh(0.75 * N * np.eye(2 ** N) + 0.5 * SS.real)
+        P = U[:, np.abs(w) < 1e-8]
+        v = P @ (P.T @ v)
+        v = v / np.linalg.norm(v)
+    return v
+
+
 def spin_basis(N, kind):
     """Orthonormal vectors spanning the (S, M) subspace needed (all of it where the
     identical-particle group acts reducibly)."""
@@ -61,25 +85,32 @@ def spin_basis(N, kind):
 
 
 class System:
-    def __init__(self, name, alpha=0.227325, order="NLO", nf=4, mu=-1.0, mufac=1.0):
+    def __init__(self, name, alpha=0.227325, order="NLO", nf=4, mu=-1.0, mufac=1.0, masses=None, groups=None, gspins=None,
+                 spin0=False, chis=None):
+        """masses, groups, gspins: unequal-mass (mixed-flavour) systems; quarks of one flavour are consecutive,
+        groups lists the identical-quark sets and gspins the spin (n, S) of each flavour block (LO only)."""
         self.name = name
         gsys, spink = SYS[name]
         self.gsys = gsys
-        N, anti, groups, clusters = G.SYSTEMS[gsys]
+        N, anti, groups0, clusters = G.SYSTEMS[gsys]
+        groups = groups0 if groups is None else groups
         self.N, self.anti = N, anti
+        self.m = np.ones(N) if masses is None else np.asarray(masses, float)
+        assert masses is None or order == "LO"
         J = np.array(JAC[gsys], float)
         self.J = J
         self.n = n = J.shape[0]
         Jp = np.linalg.pinv(J)
         assert np.allclose(J @ Jp, np.eye(n))
-        self.Lam = J @ J.T
+        self.Lam = J @ np.diag(1 / self.m) @ J.T     # sum_i p_i^2 / 2 m_i on functions of x
         self.V = J.copy()                     # p_i = -i sum_k J_ki grad_k  -> v_i = J[:, i]
         Bc, pairs, Cp = G.colour_space(anti)
         self.Bc, self.pairs, self.Cp = Bc, pairs, Cp
         self.W = np.array([Jp[i] - Jp[j] for i, j in pairs])   # r_ij = W_p . x
         self.np = len(pairs)
         self.qqbar = np.array([anti[i] != anti[j] for i, j in pairs])
-        chis = spin_basis(N, spink)
+        if chis is None:
+            chis = spin_basis(N, spink) if gspins is None else group_spin(gspins, spin0)[None, :]
         self.chis = chis
         self.dc, self.ds = Bc.shape[1], chis.shape[0]
         self.D = self.dc * self.ds

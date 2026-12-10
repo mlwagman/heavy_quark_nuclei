@@ -19,8 +19,11 @@ import gfmc_pnrqcd as G
 
 f, name, order, mufac, alpha, K, out = sys.argv[1:8]
 mufac, alpha, K = float(mufac), float(alpha), int(K)
-sy = S.System(name, order=order, mufac=mufac, alpha=alpha)
-d = np.load(f)
+NF = int(os.environ.get("SVM_NF", "4"))
+sy = S.System(name, order=order, mufac=mufac, alpha=alpha, nf=NF)
+d = dict(np.load(f))
+if os.environ.get("SVM_BC"):        # colour basis of the machine that built the file -> this machine's (same singlet space)
+    d["Us"] = d["Us"] @ (sy.Bc.T @ np.load(os.environ["SVM_BC"])["Bc"]).T
 # the colour (and tetra spin) bases come from eigh on degenerate spaces and depend on the LAPACK build:
 # refuse to export unless this interpreter reproduces the stored matrix elements
 chk = [0, 1, d["As"].shape[0] - 1]
@@ -72,5 +75,5 @@ if len(sys.argv) > 8 and sys.argv[8] == "full":
         extra["parts"], extra["c11"] = np.array(parts), np.array(c11)
 np.savez(out, **extra, A=Aps.reshape(-1, sy.n, sy.n), BMB=BMB.reshape(-1, sy.n, sy.n), trBM=trBM.reshape(-1),
          w=wc.reshape(-1, sy.dc), J=sy.J, Cp=sy.Cp, pairs=np.array(sy.pairs), E_svm=E[0], K=K, alpha=alpha,
-         order=order, mufac=mufac, nf=4, name=name)
+         order=order, mufac=mufac, nf=NF, name=name)
 print(f"{name} {order} alpha={alpha} K={K}: E_svm = {E[0]:.10f}  terms {K * len(perms)}  dc {sy.dc}  saved {out}")
