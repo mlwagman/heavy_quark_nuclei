@@ -12,7 +12,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prlstyle import COL, W1, setup  # noqa: E402
+from prlstyle import COL, W1, panel, setup  # noqa: E402
 
 plt = setup()
 d = json.load(open(sys.argv[1]))
@@ -30,8 +30,8 @@ a.axhline(0, color=ink, lw=0.5)
 a.fill_between(x, 0, u[1], color=cC, alpha=0.14, lw=0)
 a.plot(x, u[0], color=cO, lw=1.1)
 a.plot(x, u[1], color=cC, lw=1.1)
-a.text(3.6, 0.52, r"$\Omega\Omega$", color=cO, fontsize=8)
-a.text(1.55, 1.2, r"$CC$", color=cC, fontsize=8)
+a.text(3.2, 0.67, r"$\Omega\Omega$", color=cO, fontsize=8, va="bottom")
+a.text(3.2, 0.27, r"$CC$", color=cC, fontsize=8, va="bottom")
 a.set(ylabel=r"$u(R)$ (a.u.$^{-1/2}$)", ylim=(-0.05, 1.5))
 a.set_yticks([0, 0.5, 1])
 a = ax[1]
@@ -42,9 +42,9 @@ a.set(xlim=(0, 8), ylim=(0, 1), xlabel=r"$R$ (a.u.)", ylabel=r"$CC$ share")
 a.set_yticks([0, 0.5, 1])
 for k, a in enumerate(ax):
     a.axvline(2 * r_rms, color=ink, lw=0.6, ls=(0, (1, 1.5)))
-    a.text(0.965, 0.88, f"({'ab'[k]})", transform=a.transAxes, va="top", ha="right", fontsize=8.5)
+    panel(a, f"({'ab'[k]})")
     a.set_xticks(range(0, 9))
-ax[0].text(2 * r_rms + 0.1, 1.33, r"$2r_\Omega$", color=ink, fontsize=7.5)
+ax[0].text(2 * r_rms + 0.1, 0.05, r"$2r_\Omega$", color=ink, fontsize=7.5, va="bottom", transform=ax[0].get_xaxis_transform())
 fig.align_ylabels(ax)
 fig.savefig(out)
 fig.savefig(out.replace(".pdf", ".png"), dpi=220)

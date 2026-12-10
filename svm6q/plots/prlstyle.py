@@ -10,6 +10,13 @@ W1 = 3.375          # single column (in)
 W2 = 7.0            # double column (in)
 
 
+def panel(ax, label, loc="tr"):
+    """Panel letter at a fixed 5 pt inset from the chosen corner (tr, tl, br, bl), the same in every figure."""
+    right, top = "r" in loc, "t" in loc
+    ax.annotate(label, (float(right), float(top)), xycoords="axes fraction", xytext=(-5 if right else 5, -5 if top else 5),
+                textcoords="offset points", ha="right" if right else "left", va="top" if top else "bottom", fontsize=8.5)
+
+
 def setup():
     plt.rcParams.update({
         "text.usetex": True,

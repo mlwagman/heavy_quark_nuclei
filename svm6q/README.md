@@ -60,7 +60,7 @@ in the span of the ten products of two Ω.
 - `proj2ch.py` writes the bound state as A[ψ_ΩΩ(R)|ΩΩ⟩ + ψ_CC(R)|CC⟩] (two colour-singlet or two colour-octet
   triplets, each with the free-Ω spatial wavefunction) by exact Gaussian projection; tables in `results/channels/`
   (LO in a.u., NLO b quarks at μ0, μ0/2, 2μ0 in fm).
-- `plots/`: `fig1_density.py`, `fig_colour.py`, `fig_channels.py`, `fig3_structure.py`, `fig4_mass.py`, `fig5_endmatter.py`, `prlstyle.py`.
+- `plots/`: `fig1_density.py`, `fig_colour.py`, `fig_channels.py`, `fig3_split.py`, `fig3_structure.py`, `fig4_mass.py`, `fig5_endmatter.py`, `prlstyle.py`.
 
 The colour-singlet basis comes from `eigh` on a degenerate space and depends on the LAPACK build and thread count.
 Bases made elsewhere are mapped through the full 3^6 colour space (`SVM_BC` / Bc files); `svm_trial.py` and
@@ -83,9 +83,9 @@ python proj2ch.py --six out/6b_NLO_mu1.npz --bbb out/bbb_NLO_mu1.npz --order NLO
     --nf 4 --m 5039.57 --bc Bc_*.npz --out channels_NLO_b      # --rediag with alpha(f mu0), f mu0 for f = 1/2, 2
 python mass_summary.py results results/scale results/gfmc_mass results/mass_summary.json
 python plots/fig1_density.py results/wf_density_LO.npz plots/fig1.pdf
-python plots/fig_colour.py results/colour_LO.npz plots/fig2.pdf
-python plots/fig_channels.py results/channels/channels_LO.json 1.301 plots/fig_channels.pdf
-python plots/fig3_structure.py results/struct_LO.npz 1.301 0.02753 plots/fig3.pdf
+python plots/fig_colour.py results/colour_LO.npz plots/fig_colour.pdf
+python plots/fig_channels.py results/channels/channels_LO.json 1.301 plots/fig2.pdf
+python plots/fig3_split.py results/struct_LO.npz 1.301 0.02753 plots/fig3.pdf
 python plots/fig4_mass.py results/mass_summary.json plots/fig4.pdf
 python plots/fig5_endmatter.py results/flavour_summary.json results/tetra_cache.json 0.38019 plots/fig5.pdf
 ```
