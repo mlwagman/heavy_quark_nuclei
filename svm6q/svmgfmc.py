@@ -40,7 +40,11 @@ pi_, pj_ = jnp.array(pairs[:, 0]), jnp.array(pairs[:, 1])
 N, n, dc = J.shape[1], J.shape[0], wv.shape[1]
 nf, mufac = int(T["nf"]), float(T["mufac"])
 b0, a1 = 11 - 2 * nf / 3, 31 / 3 - 10 * nf / 9
-mu = 4 * alpha * mufac                          # svm.System convention: mu = 4 alpha m mufac
+mu0 = float(T["mu"]) if "mu" in T.files else -1.0
+mu = (mu0 if mu0 > 0 else 4 * alpha) * mufac     # svm.System convention
+qed = float(T["qed"]) if "qed" in T.files else 0.0   # colour-blind QED potential qed/r on every pair
+masses = jnp.array(T["masses"]) if "masses" in T.files else jnp.ones(N)   # quark masses in units of m
+isqm = (1 / jnp.sqrt(masses))[:, None]
 print(f"trial K={int(T['K'])} terms {A.shape[0]}  E_svm = {float(T['E_svm']):.8f}  devices {jax.devices()}")
 
 
@@ -53,7 +57,10 @@ def alpha_V(r):
 def Vmat(R):
     d = R[..., pi_, :] - R[..., pj_, :]
     r = jnp.sqrt(jnp.sum(d * d, -1))
-    return jnp.einsum("...p,pab->...ab", alpha_V(r) / r, Cp)
+    V = jnp.einsum("...p,pab->...ab", alpha_V(r) / r, Cp)
+    if qed:
+        V = V + qed * jnp.sum(1 / r, -1)[..., None, None] * jnp.eye(dc)
+    return V
 
 
 def expV(R):
@@ -116,7 +123,7 @@ def step(carry, key):
     R, S, logP = carry                          # (G, nw, ...)
     k1, k2 = jax.random.split(key)
     Sh = jnp.einsum("...ab,...b->...a", expV(R), S)
-    xi = math.sqrt(a.dtau) * jax.random.normal(k1, R.shape)
+    xi = math.sqrt(a.dtau) * jax.random.normal(k1, R.shape) * isqm     # free diffusion of mass m_i
     Rp, Rm = R + xi, R - xi
     Sp = jnp.einsum("...ab,...b->...a", expV(Rp), Sh)
     Sm = jnp.einsum("...ab,...b->...a", expV(Rm), Sh)

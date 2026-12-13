@@ -1,4 +1,4 @@
-# svm6q: fully heavy dibaryons and tetraquarks in pNRQCD at LO and NLO
+# svm6q: fully heavy dibaryons, tetraquarks and pentaquarks in pNRQCD at LO and NLO
 
 Stochastic variational method (SVM) with explicitly correlated Gaussians over the full colour-singlet space
 times spin, antisymmetrised over identical quarks (720 permutations for six quarks).
@@ -23,14 +23,18 @@ m_Q (one-loop running at LO, two-loop at NLO, n_f = 5 above m_b). B in MeV, with
 
 | m_Q (GeV) | LO | NLO | NLO GFMC | NLO B/\|2E_Ω\| |
 |---|---|---|---|---|
-| 1.92 | 5.3 [2.4, 20.7] | 9.4 [5.4, 18.2] | 10.1(1) | 0.71% |
-| 5.04 | 6.6 [3.9, 13.5] | 9.9 [7.2, 13.7] | 10.2(1) | 0.80% |
-| 15 | 11.3 [7.7, 18.0] | 14.4 [12.0, 17.1] | 15.1(4) | 0.87% |
-| 50 | 22.6 [16.8, 32.3] | 27.2 [23.9, 30.3] | 30.8(8) | 0.92% |
-| 172.5 | 50.8 [39.7, 67.3] | 58.0 [52.6, 62.8] | 64(2) | 0.96% |
-| 1000 | 178 [147, 221] | 195 [182, 205] | 233(15) | 1.00% |
+| 1.92 | 5.3 [2.4, 20.7] | 9.4 [5.4, 18.2] | 9.9(1) | 0.71% |
+| 5.04 | 6.6 [3.9, 13.5] | 9.9 [7.2, 13.7] | 10.0(1) | 0.80% |
+| 15 | 11.3 [7.7, 18.0] | 14.4 [12.0, 17.1] | 14.5(2) | 0.87% |
+| 50 | 22.6 [16.8, 32.3] | 27.2 [23.9, 30.3] | 27.4(4) | 0.92% |
+| 172.5 | 50.8 [39.7, 67.3] | 58.0 [52.6, 62.8] | 58.8(16) | 0.96% |
+| 1000 | 178 [147, 221] | 195 [182, 205] | 202(5) | 1.00% |
 
-GFMC (`svmgfmc.py`, GPU) from the NLO variational state, averaged over 1 ≤ τ < 3 a.u. First-order QED: −3.6 MeV for
+GFMC (`svmgfmc_cap.py`, GPU) from the NLO variational state: colour-potential eigenvalues capped at −vcap/√δτ
+(vcap = 2) in the branching weight, mixed estimator averaged over 1 ≤ τ < 3 a.u., linear extrapolation to δτ = 0 from
+δτ = 0.0125 and 0.00625 a.u. (`dibdt.py`). Runs to τ = 12 a.u. at LO and 6 a.u. at m_c, m_b (`chk2/`) show no further
+decrease; the sign falls below 1/2 at τ ≈ 3.6 (m_c), 4.7 (m_b), 10 (LO). `drift.py` checks E(τ) for a drift over the
+window. First-order QED: −3.6 MeV for
 Ω_bbbΩ_bbb, −8.8 MeV for Ω_cccΩ_ccc (`qed.py`). NNLO (with 3- and 4-quark potentials), 1/m and spin-dependent
 potentials and renormalon subtraction are left to future work.
 
@@ -38,10 +42,16 @@ potentials and renormalon subtraction are left to future work.
 antisymmetrised within each flavour; lowest threshold always flavour-segregated (bbb+bbc, bbb+bcc, bbb+ccc).
 Five quarks of one flavour (ten degenerate groupings) stay bound by 1.2–1.5% for every mass ratio; four (four
 degenerate groupings) bind only near equal masses and weakly at m_c/m_b = 0.38; three (one grouping) show no bound
-state at the physical ratio up to K = 3000.
+state at the physical ratio up to K = 3000. GFMC at m_c/m_b = 0.38 (K = 3000 trials), B/|E_thr|: bbb+bbc 1.34(7)%,
+ccc+ccb 1.41(5)%, bbb+bcc 0.16(7)%, ccc+cbb 0.32(5)%, bbb+ccc −0.15(3)% (unbound).
 
-**Tetraquark** QQ Q̄Q̄, J = 0, equal masses: no state below the two-meson threshold (LO +0.0002 a.u. at K = 1200,
-NLO +0.02 to +0.04 MeV at m_b). Frozen-hadron potentials (`results/tetra_cache.json`, Fig. 5b): Bargmann integral
+**Tetraquarks and pentaquarks at LO** (`multi/`, all states in `results/all_states.json`, Fig. 6): b and c quarks at
+m_c/m_b = 0.38, complete colour space, lowest meson-meson or baryon-meson threshold. `multi.py` (SVM), `multi_trial.py`
+(GFMC trial; `--fullspin 1` carries the whole colour × spin vector, needed for pentaquarks of mixed spin symmetry),
+`svmgfmc_cap.py` at two time steps (`cap_summary.py`) and to τ = 30 a.u. (`longtau.py`). No bound state: bbb̄b̄,
+bbc̄c̄, bcb̄c̄, bbb̄c̄, ccc̄b̄ and bbbbb̄, bbbbc̄, ccccb̄, bbbcb̄, cccbc̄ in every spin sector of the identical quarks stay at
+threshold within 0.04–0.09% of |E_thr|. QQq̄q̄ binds for m_q/m_Q ≤ 0.17 (8.1% at 0.12, 0.09% at 0.15).
+Frozen-hadron potentials (`results/tetra_cache.json`, Fig. 5b): Bargmann integral
 2μ∫R|U| = 1.91 for two baryons and 0.69 for two mesons; critical scaling 0.73 against 2.12 (calibration to the exact
 baryon binding 1.17).
 
@@ -57,10 +67,15 @@ in the span of the ten products of two Ω.
   `analyze.py`, `degen.py`, `tune_meson.py`, `gfmc_pnrqcd.py`.
 - `svm_trial.py` exports the SVM state (`SVM_NF`, `SVM_BC` for n_f and a basis made on another machine), `svmgfmc.py`
   runs GFMC from it (JAX, GPU), `gpu_sample.py` samples |Ψ|², `structure2.py` analyses the samples, `qed.py`.
+- `svmgfmc_cap.py`: `svmgfmc.py` with the capped colour potential (`--vcap`) and walkers started from |Ψ_SVM|² samples
+  (`--init`). `dibdt.py`, `dib_summary.py`, `drift.py`: dibaryon GFMC analysis; `chk2/`: long-τ and δτ/2 runs;
+  `gen_gfmc2.py`, `gfmc2.sbatch`: trial exports for the scale, QED and two-flavour states; `gfmc_window.py`.
+- `multi/`: tetraquark and pentaquark SVM (`multi.py`, with `svm.py`, `gfmc_pnrqcd.py` extended to five particles),
+  trial export, summaries; `multi/frozen/`: frozen-hadron potentials behind `results/tetra_cache.json`.
 - `proj2ch.py` writes the bound state as A[ψ_ΩΩ(R)|ΩΩ⟩ + ψ_CC(R)|CC⟩] (two colour-singlet or two colour-octet
   triplets, each with the free-Ω spatial wavefunction) by exact Gaussian projection; tables in `results/channels/`
   (LO in a.u., NLO b quarks at μ0, μ0/2, 2μ0 in fm).
-- `plots/`: `fig1_density.py`, `fig_colour.py`, `fig_channels.py`, `fig3_split.py`, `fig3_structure.py`, `fig4_mass.py`, `fig5_endmatter.py`, `prlstyle.py`.
+- `plots/`: `fig1_density.py`, `fig_colour.py`, `fig_channels.py`, `fig3_split.py`, `fig3_structure.py`, `fig4_mass.py`, `fig5_endmatter.py`, `fig6_states.py`, `prlstyle.py`.
 
 The colour-singlet basis comes from `eigh` on a degenerate space and depends on the LAPACK build and thread count.
 Bases made elsewhere are mapped through the full 3^6 colour space (`SVM_BC` / Bc files); `svm_trial.py` and
@@ -76,7 +91,8 @@ python flavour.py --nb 5 --rho 0.38019 --sb 0.5 --sc 0.5 --K 3000 --out out/fl_n
 python hybrid.py out/fl_n3_r1.npz out/fl_n3_r1.log Bc_run.npz out/6b_LO.npz Bc_6b.npz out/hybrid.json
 python rediag_scale.py out/6b_<tag>.npz out/bbb_<tag>.npz <alpha(f mu0)> <f*4*alpha0> <nf> <m_MeV> out.json NLO Bc.npz
 SVM_NF=5 python svm_trial.py out/6b_<tag>.npz 6b NLO 1.0 <alpha0> 1500 trial.npz
-python svmgfmc.py trial.npz --dtau <0.05 a.u.> --nstep 120 --nw 2048 --ngroup 8 --ntherm 3000 --guide 0.2 --out g.npz
+python svmgfmc_cap.py trial.npz --init samples.npz --dtau <0.0125 a.u.> --nw 2048 --ngroup 8 --guide 0.2 --vcap 2 \
+    --out g.npz                                                          # and at dtau/2; python dibdt.py
 python colour.py samples.npz colour_meta.npz results/colour_LO.npz
 python proj2ch.py --six out/6b_LO.npz --bbb out/bbb_LO.npz --order LO --alpha 0.3 --bc Bc_*.npz --test --out channels_LO
 python proj2ch.py --six out/6b_NLO_mu1.npz --bbb out/bbb_NLO_mu1.npz --order NLO --alpha 0.275771 --mu 1.103084 \
@@ -88,4 +104,5 @@ python plots/fig_channels.py results/channels/channels_LO.json 1.301 plots/fig2.
 python plots/fig3_split.py results/struct_LO.npz 1.301 0.02753 plots/fig3.pdf
 python plots/fig4_mass.py results/mass_summary.json plots/fig4.pdf
 python plots/fig5_endmatter.py results/flavour_summary.json results/tetra_cache.json 0.38019 plots/fig5.pdf
+python plots/fig6_states.py results/all_states.json plots/fig6.pdf
 ```
